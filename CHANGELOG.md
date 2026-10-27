@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
+## 0.5.0 - 2026-10-27
+
+* Update to syntree 0.19.0
+* Fix range error handling in embedder by formatting source output
+
 ## 0.4.0 - 2024-12-21
 
 * Update to syntree 0.18.0
