@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## 0.5.1 - 2026-12-02
+
+- Fix compatibility with syntree 0.20 by handling `NodeOrToken` values during tree walks
+- Keep embedded nodes and parent lookups working with the updated tree API
+
 ## 0.5.0 - 2026-10-27
 
 - Update to syntree 0.19.0

@@ -250,6 +250,7 @@ where
 
         tree.walk()
             .with_depths()
+            .filter_map(|(depth, node)| node.into_node().map(|node| (depth, node)))
             .enumerate()
             .for_each(|(ord, (depth, node))| {
                 let new_item =
@@ -273,6 +274,7 @@ where
 
         tree.walk()
             .with_depths()
+            .filter_map(|(depth, node)| node.into_node().map(|node| (depth, node)))
             .enumerate()
             .for_each(|(ord, (depth, node))| {
                 let new_item =
@@ -299,6 +301,7 @@ where
 
         tree.walk()
             .with_depths()
+            .filter_map(|(depth, node)| node.into_node().map(|node| (depth, node)))
             .enumerate()
             .for_each(|(ord, (depth, node))| {
                 let new_item = Self::create_from_node_with_source_and_diplay(
@@ -315,22 +318,27 @@ where
     }
 
     fn apply_children_x_extents(tree: &Tree<T, F>, items: &mut EmbeddingHelperData<F>) {
-        tree.walk_events().for_each(|(event, node)| {
-            if let Event::Up = event {
-                let x_extent_of_children = node.children().fold(0, |acc, child| {
-                    if let Some(internal_child) = items.get_by_node_id(&child.id()) {
-                        acc + internal_child.x_extent_children
-                    } else {
-                        acc
+        tree.walk_events()
+            .filter_map(|(event, node)| node.into_node().map(|node| (event, node)))
+            .for_each(|(event, node)| {
+                if let Event::Up = event {
+                    let x_extent_of_children = node.children().filter_map(|child| child.into_node()).fold(
+                        0,
+                        |acc, child| {
+                            if let Some(internal_child) = items.get_by_node_id(&child.id()) {
+                                acc + internal_child.x_extent_children
+                            } else {
+                                acc
+                            }
+                        },
+                    );
+                    if let Some(internal_node) = items.get_mut_by_node_id(&node.id()) {
+                        internal_node.x_extent_of_children = x_extent_of_children;
+                        internal_node.x_extent_children =
+                            std::cmp::max(internal_node.x_extent, x_extent_of_children);
                     }
-                });
-                if let Some(internal_node) = items.get_mut_by_node_id(&node.id()) {
-                    internal_node.x_extent_of_children = x_extent_of_children;
-                    internal_node.x_extent_children =
-                        std::cmp::max(internal_node.x_extent, x_extent_of_children);
                 }
-            }
-        });
+            });
     }
 
     fn x_center_layer(layer: usize, items: &mut EmbeddingHelperData<F>) -> Result<()> {
